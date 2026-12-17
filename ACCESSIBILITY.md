@@ -45,7 +45,8 @@ a goal, not a claim of conformance. Barriers are treated as bugs.
 
 Open an issue with the
 [accessibility form](https://github.com/app-torq/torq/issues/new?template=accessibility.yml). Please name the
-screen or task, what goes wrong, and the assistive technology, browser and device you use.
+screen or task, what goes wrong, and the assistive technology, browser and device you use. English or German are
+both fine.
 
 If you'd rather not report in public, write to [hello@torq-app.tech](mailto:hello@torq-app.tech).
 
