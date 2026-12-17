@@ -19,7 +19,7 @@ a goal, not a claim of conformance. Barriers are treated as bugs.
 - **Dialogs** use the browser's native modal dialog: focus moves into the dialog, stays there, and Esc closes it.
 - **Small screens and zoom:** pages reflow down to 360 px wide without scrolling sideways (checked by the
   end-to-end tests), and pinch zoom is never disabled. Wide tables scroll inside their own box.
-- **Language:** the page language follows the user's language (English or German), so screen readers pronounce
+- **Language:** the page language follows the user's language, so screen readers pronounce
   the text correctly. Public vehicle links use the language the visitor picks.
 - **Messages:** notices and form errors are text, not just color, and status messages are announced
   (`role="status"`). API errors are shown as translated sentences, never as codes.
@@ -45,8 +45,7 @@ a goal, not a claim of conformance. Barriers are treated as bugs.
 
 Open an issue with the
 [accessibility form](https://github.com/app-torq/torq/issues/new?template=accessibility.yml). Please name the
-screen or task, what goes wrong, and the assistive technology, browser and device you use. English or German are
-both fine.
+screen or task, what goes wrong, and the assistive technology, browser and device you use.
 
 If you'd rather not report in public, write to [hello@torq-app.tech](mailto:hello@torq-app.tech).
 
