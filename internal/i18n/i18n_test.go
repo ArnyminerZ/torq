@@ -5,16 +5,60 @@ import (
 	"testing"
 )
 
+// German must have every key of en; any other language may lack keys (they fall
+// back to English) and is only reported. Keys that en doesn't have are stale
+// and fail for every language.
 func TestCatalogParity(t *testing.T) {
-	en, de := Keys("en"), Keys("de")
-	sort.Strings(en)
-	sort.Strings(de)
-	if len(en) != len(de) {
-		t.Fatalf("en has %d keys, de has %d", len(en), len(de))
+	en := map[string]bool{}
+	for _, k := range Keys("en") {
+		en[k] = true
 	}
-	for i := range en {
-		if en[i] != de[i] {
-			t.Fatalf("key mismatch: %s vs %s", en[i], de[i])
+	for _, lang := range Languages() {
+		if lang == "en" {
+			continue
+		}
+		have := map[string]bool{}
+		for _, k := range Keys(lang) {
+			have[k] = true
+			if !en[k] {
+				t.Errorf("%s has %q, which en doesn't (stale)", lang, k)
+			}
+		}
+		var missing, same []string
+		for k := range en {
+			switch {
+			case !have[k]:
+				missing = append(missing, k)
+			case catalogs[lang][k] == catalogs["en"][k]:
+				same = append(same, k)
+			}
+		}
+		sort.Strings(missing)
+		sort.Strings(same)
+		if lang == "de" {
+			if len(missing) > 0 {
+				t.Errorf("%s is missing %d key(s): %v", lang, len(missing), missing)
+			}
+			continue
+		}
+		if len(missing) > 0 {
+			t.Logf("warning: %s is missing %d key(s), English is shown: %v", lang, len(missing), missing)
+		}
+		if len(same) > 0 {
+			t.Logf("warning: %s has %d value(s) equal to English, maybe untranslated: %v", lang, len(same), same)
+		}
+	}
+	if !Supported("de") {
+		t.Error("de has no catalog")
+	}
+}
+
+func TestFromAcceptLanguage(t *testing.T) {
+	for header, want := range map[string]string{
+		"de-DE,de;q=0.9,en;q=0.8": "de", "de-AT": "de", "fr, de;q=0.5": "de", "fr": "en", "": "en",
+	} {
+		if got := FromAcceptLanguage(header); got != want {
+			t.Errorf("FromAcceptLanguage(%q) = %q, want %q", header, got, want)
 		}
 	}
 }
