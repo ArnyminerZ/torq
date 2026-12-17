@@ -4,7 +4,8 @@
 //     errors namespace of en and de, so no raw codes ever reach the UI.
 // Any other locale is optional: its missing keys, missing error codes and values
 // identical to English (probably untranslated) are only reported as warnings, since
-// the app falls back to English. Keys that are not in en are stale and fail for all.
+// the app falls back to English. Keys that are not in en are stale and fail for all, except extra plural forms
+// (_few, _many, ...) of a key English has in _one/_other form.
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -28,6 +29,15 @@ function keys(locale: string): Map<string, Map<string, string>> {
   return out
 }
 
+// Languages may need plural forms English lacks (_zero, _two, _few, _many); they
+// are not stale as long as English has the same key in some plural form.
+const pluralSuffix = /_(zero|one|two|few|many|other)$/
+function isExtraPlural(key: string, enKeys: Map<string, string>): boolean {
+  if (!pluralSuffix.test(key)) return false
+  const base = key.replace(pluralSuffix, '')
+  return enKeys.has(`${base}_one`) || enKeys.has(`${base}_other`)
+}
+
 const problems: string[] = []
 const warnings: string[] = []
 const en = keys('en')
@@ -47,7 +57,7 @@ for (const [loc, tr] of others) {
       if (!trKeys.has(k)) missing.push(`${loc}: missing ${ns}:${k}`)
       else if (!required && trKeys.get(k) === v && /\p{L}{2}/u.test(v)) untranslated.push(`${loc}: same as en ${ns}:${k}`)
     }
-    for (const k of trKeys.keys()) if (!enKeys.has(k)) problems.push(`en: missing ${ns}:${k} (present in ${loc}, stale)`)
+    for (const k of trKeys.keys()) if (!enKeys.has(k) && !isExtraPlural(k, enKeys)) problems.push(`en: missing ${ns}:${k} (present in ${loc}, stale)`)
   }
   for (const ns of tr.keys()) if (!en.has(ns)) problems.push(`en: missing namespace ${ns} (present in ${loc})`)
 }

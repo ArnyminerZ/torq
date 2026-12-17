@@ -76,7 +76,7 @@ torq ships in English (`en`, the reference) and German (`de`), and more language
 
 **Improving a translation.** Edit the value in the `<lang>` files and leave the keys alone. Keep placeholders (`{{name}}` in the web app, `{name}` on the server) and tags such as `<strong>` exactly as in English, and keep plural pairs (`key_one` / `key_other`; add other forms your language needs). Run `make dev-demo`, switch the language under Preferences → Language and look at your change in the UI.
 
-**What fails and what only warns.** English is the reference and German is required: `make check` and the Go tests fail when a German key is missing. For any other language, missing keys (and values identical to English, which are probably untranslated) are only reported as warnings, and the app shows English for them. Keys that exist in a translation but not in English are stale and fail for every language. `I18N_VERBOSE=1` lists every untranslated value.
+**What fails and what only warns.** English is the reference and German is required: `make check` and the Go tests fail when a German key is missing. For any other language, missing keys (and values identical to English, which are probably untranslated) are only reported as warnings, and the app shows English for them. Keys that exist in a translation but not in English are stale and fail for every language, except the extra plural forms (`_few`, `_many`, …) of a key English has as `_one` / `_other`. `I18N_VERBOSE=1` lists every untranslated value.
 
 **Adding a language** (say `fr`):
 

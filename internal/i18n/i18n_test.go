@@ -1,13 +1,26 @@
 package i18n
 
 import (
+	"regexp"
 	"sort"
 	"testing"
 )
 
+var pluralSuffix = regexp.MustCompile(`_(zero|one|two|few|many|other)$`)
+
+// extraPlural reports whether key is a plural form English lacks (_few, _many...)
+// of a key English has in _one or _other form; languages may need those.
+func extraPlural(key string, en map[string]bool) bool {
+	if !pluralSuffix.MatchString(key) {
+		return false
+	}
+	base := pluralSuffix.ReplaceAllString(key, "")
+	return en[base+"_one"] || en[base+"_other"]
+}
+
 // German must have every key of en; any other language may lack keys (they fall
 // back to English) and is only reported. Keys that en doesn't have are stale
-// and fail for every language.
+// and fail for every language, except extra plural forms of a key en has.
 func TestCatalogParity(t *testing.T) {
 	en := map[string]bool{}
 	for _, k := range Keys("en") {
@@ -20,7 +33,7 @@ func TestCatalogParity(t *testing.T) {
 		have := map[string]bool{}
 		for _, k := range Keys(lang) {
 			have[k] = true
-			if !en[k] {
+			if !en[k] && !extraPlural(k, en) {
 				t.Errorf("%s has %q, which en doesn't (stale)", lang, k)
 			}
 		}
