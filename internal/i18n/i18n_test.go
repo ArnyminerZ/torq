@@ -139,3 +139,26 @@ func TestDuration(t *testing.T) {
 		}
 	}
 }
+
+func TestExtraPlural(t *testing.T) {
+	en := map[string]bool{
+		"pdf.plan.months_one":   true,
+		"pdf.plan.months_other": true,
+		"only.other_other":      true,
+		"plain.key":             true,
+	}
+	for key, want := range map[string]bool{
+		"pdf.plan.months_few":   true, // extra form of an English plural pair
+		"pdf.plan.months_many":  true,
+		"only.other_few":        true, // English has just _other
+		"pdf.plan.months_one":   true,
+		"unknown.key_few":       false, // English has no such base key
+		"plain.key_few":         false, // base exists but isn't plural
+		"pdf.plan.months_extra": false, // not a plural suffix
+		"pdf.plan.weeks":        false,
+	} {
+		if got := extraPlural(key, en); got != want {
+			t.Errorf("extraPlural(%q) = %v, want %v", key, got, want)
+		}
+	}
+}
