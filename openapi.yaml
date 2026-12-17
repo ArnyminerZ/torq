@@ -777,7 +777,7 @@ paths:
     post:
       operationId: startOIDC
       summary: Start a sign-in, link or invitation acceptance through the single sign-on provider
-      description: "Web app only (API level 20): answers where to send the browser and sets a short-lived cookie that ties the flow to this browser. The provider then sends the browser to GET /auth/oidc/callback. purpose is sign_in, link (needs the session cookie) or invitation (with the invitation link's token and the chosen username and display name). locale (en or de) is the language for an account created on sign-in."
+      description: "Web app only (API level 20): answers where to send the browser and sets a short-lived cookie that ties the flow to this browser. The provider then sends the browser to GET /auth/oidc/callback. purpose is sign_in, link (needs the session cookie) or invitation (with the invitation link's token and the chosen username and display name). locale (a language code, as the user's locale) is the language for an account created on sign-in."
       x-torq-access: public
       security: []
       requestBody:
@@ -1726,7 +1726,7 @@ paths:
                   description: Require a second factor for this user.
                 locale:
                   type: string
-                  description: "Language of the account and the invitation mail: en or de. Defaults to the administrator's."
+                  description: "Language of the account and the invitation mail, as the user's locale. Defaults to the administrator's."
                 vehicles:
                   type: array
                   description: Vehicles to assign, as in PUT /users/{id}/vehicle-access.
@@ -16269,7 +16269,7 @@ components:
           type: integer
         locale:
           type: string
-          description: en or de.
+          description: "Language code of the user's interface, webhook and email text. Every server has en and de and can ship more (for example ca); the list grows without a new API level. Show a code you don't know as en."
         number_format:
           type: string
           description: "point or comma: the decimal separator."
