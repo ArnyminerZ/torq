@@ -60,10 +60,30 @@ This creates the user `demo` / `password123` (as long as the instance has no use
 ## Conventions
 
 - Pull request titles merged to `main` use [Conventional Commit](https://www.conventionalcommits.org/) prefixes (`feat:`, `fix:`, `chore:`, `docs:`, etc.) so release automation can compute the next version and changelog. Pull requests are squash-merged with the title as the commit subject.
-- Every user-facing string goes through i18n, in English and German. `make check` fails on missing keys.
+- Every user-facing string goes through i18n, in English and German. `make check` fails on missing German keys; other languages only get a warning (see Translations).
 - Schema changes need a new migration; migrations never change after release.
 - Values are stored and sent in metric units. Convert only where a value is shown or typed: `web/src/lib/units.ts` and `format.ts` in the web app (a vehicle's distances use its `odometer_unit`), `i18n.Locale.Distance` for webhook text. See [Units and formats](https://docs.torq-app.tech/docs/garage/units-and-formats).
 - The API is additive within `/api/v1`: change `openapi.yaml` with the handler, and raise `APIVersion` and `info.version` in a release that adds something. See [`docs/api.md`](docs/api.md).
+
+## Translations
+
+torq ships in English (`en`, the reference) and German (`de`), and more languages can be added. Translations live in two places:
+
+| Where | What it translates |
+|---|---|
+| `web/src/i18n/locales/<lang>/*.json` | The web app: one file per area (`common`, `vehicles`, `errors`, ...), same file names and keys as `en` |
+| `internal/i18n/<lang>.json` | Server-side text: webhook and email text, PDF reports, built-in service categories, units |
+
+**Improving a translation.** Edit the value in the `<lang>` files and leave the keys alone. Keep placeholders (`{{name}}` in the web app, `{name}` on the server) and tags such as `<strong>` exactly as in English, and keep plural pairs (`key_one` / `key_other`; add other forms your language needs). Run `make dev-demo`, switch the language under Preferences → Language and look at your change in the UI.
+
+**What fails and what only warns.** English is the reference and German is required: `make check` and the Go tests fail when a German key is missing. For any other language, missing keys (and values identical to English, which are probably untranslated) are only reported as warnings, and the app shows English for them. Keys that exist in a translation but not in English are stale and fail for every language, except the extra plural forms (`_few`, `_many`, …) of a key English has as `_one` / `_other`. `I18N_VERBOSE=1` lists every untranslated value.
+
+**Adding a language** (say `fr`):
+
+1. Copy `web/src/i18n/locales/en/` to `web/src/i18n/locales/fr/` and `internal/i18n/en.json` to `internal/i18n/fr.json`, and translate the values. Both are picked up by themselves: the web app lists every locale folder and the server every embedded `*.json`, and validation, the language pickers, browser-language detection and `Accept-Language` matching all follow. The database doesn't list the languages, so no migration is needed. `languageName` in `common.json` is the name the language shows under in the pickers (in the language itself), and `role.*` in the server file names the built-in roles.
+2. Mention the language in `README.md` and the places in the docs that list the languages.
+
+Then run `make check` and `make test`, and open the app in the new language once. Catalog names (makes, models, engines) exist only in English and German; other languages see English there. A native speaker should review a new language before it is merged, so please say in the pull request whether one has.
 
 ## Updating the bundled catalog
 

@@ -1,20 +1,77 @@
 package i18n
 
 import (
+	"regexp"
 	"sort"
 	"testing"
 )
 
-func TestCatalogParity(t *testing.T) {
-	en, de := Keys("en"), Keys("de")
-	sort.Strings(en)
-	sort.Strings(de)
-	if len(en) != len(de) {
-		t.Fatalf("en has %d keys, de has %d", len(en), len(de))
+var pluralSuffix = regexp.MustCompile(`_(zero|one|two|few|many|other)$`)
+
+// extraPlural reports whether key is a plural form English lacks (_few, _many...)
+// of a key English has in _one or _other form; languages may need those.
+func extraPlural(key string, en map[string]bool) bool {
+	if !pluralSuffix.MatchString(key) {
+		return false
 	}
-	for i := range en {
-		if en[i] != de[i] {
-			t.Fatalf("key mismatch: %s vs %s", en[i], de[i])
+	base := pluralSuffix.ReplaceAllString(key, "")
+	return en[base+"_one"] || en[base+"_other"]
+}
+
+// German must have every key of en; any other language may lack keys (they fall
+// back to English) and is only reported. Keys that en doesn't have are stale
+// and fail for every language, except extra plural forms of a key en has.
+func TestCatalogParity(t *testing.T) {
+	en := map[string]bool{}
+	for _, k := range Keys("en") {
+		en[k] = true
+	}
+	for _, lang := range Languages() {
+		if lang == "en" {
+			continue
+		}
+		have := map[string]bool{}
+		for _, k := range Keys(lang) {
+			have[k] = true
+			if !en[k] && !extraPlural(k, en) {
+				t.Errorf("%s has %q, which en doesn't (stale)", lang, k)
+			}
+		}
+		var missing, same []string
+		for k := range en {
+			switch {
+			case !have[k]:
+				missing = append(missing, k)
+			case catalogs[lang][k] == catalogs["en"][k]:
+				same = append(same, k)
+			}
+		}
+		sort.Strings(missing)
+		sort.Strings(same)
+		if lang == "de" {
+			if len(missing) > 0 {
+				t.Errorf("%s is missing %d key(s): %v", lang, len(missing), missing)
+			}
+			continue
+		}
+		if len(missing) > 0 {
+			t.Logf("warning: %s is missing %d key(s), English is shown: %v", lang, len(missing), missing)
+		}
+		if len(same) > 0 {
+			t.Logf("warning: %s has %d value(s) equal to English, maybe untranslated: %v", lang, len(same), same)
+		}
+	}
+	if !Supported("de") {
+		t.Error("de has no catalog")
+	}
+}
+
+func TestFromAcceptLanguage(t *testing.T) {
+	for header, want := range map[string]string{
+		"de-DE,de;q=0.9,en;q=0.8": "de", "de-AT": "de", "fr, de;q=0.5": "de", "fr": "en", "": "en",
+	} {
+		if got := FromAcceptLanguage(header); got != want {
+			t.Errorf("FromAcceptLanguage(%q) = %q, want %q", header, got, want)
 		}
 	}
 }
@@ -79,6 +136,29 @@ func TestDuration(t *testing.T) {
 		}
 		if got := de.Duration(tc.minutes); got != tc.deWant {
 			t.Errorf("de.Duration(%d) = %q, want %q", tc.minutes, got, tc.deWant)
+		}
+	}
+}
+
+func TestExtraPlural(t *testing.T) {
+	en := map[string]bool{
+		"pdf.plan.months_one":   true,
+		"pdf.plan.months_other": true,
+		"only.other_other":      true,
+		"plain.key":             true,
+	}
+	for key, want := range map[string]bool{
+		"pdf.plan.months_few":   true, // extra form of an English plural pair
+		"pdf.plan.months_many":  true,
+		"only.other_few":        true, // English has just _other
+		"pdf.plan.months_one":   true,
+		"unknown.key_few":       false, // English has no such base key
+		"plain.key_few":         false, // base exists but isn't plural
+		"pdf.plan.months_extra": false, // not a plural suffix
+		"pdf.plan.weeks":        false,
+	} {
+		if got := extraPlural(key, en); got != want {
+			t.Errorf("extraPlural(%q) = %v, want %v", key, got, want)
 		}
 	}
 }
