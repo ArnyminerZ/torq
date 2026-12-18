@@ -53,7 +53,7 @@ This creates the user `demo` / `password123` (as long as the instance has no use
 | `internal/catalog` | Vehicle catalog import and lookups; `catalogsync` builds it, `chassis.txt` maps chassis codes, `motorcycles.txt` corrects motorcycle names |
 | `internal/specfill` | Spec sheet auto-fill (Tavily + Gemini) |
 | `internal/notify` | Webhooks, presets and digests |
-| `web/src` | Frontend; translations in `web/src/i18n/locales/{en,de}` |
+| `web/src` | Frontend; translations in `web/src/i18n/locales/{en,de,ca}` |
 | `web/e2e` | Playwright end-to-end tests |
 | `openapi.yaml` | The API contract, checked against the server by the Go tests |
 
@@ -67,7 +67,7 @@ This creates the user `demo` / `password123` (as long as the instance has no use
 
 ## Translations
 
-torq ships in English (`en`, the reference) and German (`de`), and more languages can be added. Translations live in two places:
+torq ships in English (`en`, the reference), German (`de`) and Catalan (`ca`), and more languages can be added. Catalan is the example of an optional language: copy what `ca` has to see what a new one needs. Translations live in two places:
 
 | Where | What it translates |
 |---|---|
