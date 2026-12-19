@@ -955,6 +955,12 @@ corrected or deleted.
 - **Tyre swaps per axle (#214, #237):** tyre swaps carry `axle` (`all`, `front` or `rear`) and tyre sets
   `mounted_axle`; timeline items of kind `tyre_swap` carry the swap's `axle` too. Show the axle for `front` and
   `rear`; `all` reads as before.
+- **Spare wheel (#236):** `GET`, `PUT` and `DELETE /vehicles/{id}/spare-wheel` hold one spare per vehicle
+  (`{"spare_wheel": ...}`, `null` when none is recorded; `PUT` answers 201 when it creates it). `kind` is
+  `full_size`, `space_saver` or `none` (repair kit or run-flats: tyre and wheel details are cleared);
+  `max_speed_kmh` is kept only for a space saver. Its `purchase_cost_cents` counts in `by_source.tyres_cents`.
+  Permissions and hidden costs and notes work as for tyre sets. The history export carries it as `spare_wheel`
+  (and a `spare_wheel` CSV row), and a share with `include_tyres` as `spare_wheel` without cost or notes.
 
 Errors are JSON with a dotted code and never prose, so each client translates them:
 
