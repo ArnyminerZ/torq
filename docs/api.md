@@ -961,6 +961,11 @@ corrected or deleted.
   `max_speed_kmh` is kept only for a space saver. Its `purchase_cost_cents` counts in `by_source.tyres_cents`.
   Permissions and hidden costs and notes work as for tyre sets. The history export carries it as `spare_wheel`
   (and a `spare_wheel` CSV row), and a share with `include_tyres` as `spare_wheel` without cost or notes.
+- **Damage map (#187):** `GET`/`POST /vehicles/{id}/damage-marks`, `GET`/`PUT`/`DELETE /damage-marks/{id}`,
+  `POST /damage-marks/{id}/attachments` (images only), and `GET /vehicles/{id}/condition-findings` (all findings
+  of the vehicle's condition reports for linking). Up to 500 marks per vehicle (`409 damage_marks.limit_reached`);
+  uses the `condition_reports.*` permissions.
+- **Languages (#225):** `locale` is now an open list of language codes (Catalan `ca` added alongside `en` and `de`).
 
 Errors are JSON with a dotted code and never prose, so each client translates them:
 
